@@ -185,8 +185,9 @@ ${READY ? "" : `<section id="mientras">
           <button class="btn wa" type="submit">Quiero novedades por WhatsApp</button>
           ${SITE.waChannelUrl ? `<a class="btn alt" href="${esc(SITE.waChannelUrl)}" target="_blank" rel="noopener">Unirme al canal de WhatsApp</a>` : ""}
         </div>
+        <p class="note" style="margin-top:10px">Al enviar se abre WhatsApp con tu mensaje. Usamos tus datos solo para avisarte lo que pediste. Más en la <a href="/politica-de-privacidad/">política de privacidad</a>.</p>
       </form>
-      ${SITE.brevoFormUrl ? `<div style="margin-top:16px"><iframe src="${esc(SITE.brevoFormUrl)}" title="Suscripción por correo" loading="lazy" style="width:100%;height:440px;border:0"></iframe></div>` : ""}
+      ${SITE.brevoFormUrl ? `<div style="margin-top:16px"><p class="note">Con tu correo te enviaremos novedades de Mundonin y podrás darte de baja cuando quieras. Más en la <a href="/politica-de-privacidad/">política de privacidad</a>.</p><iframe src="${esc(SITE.brevoFormUrl)}" title="Suscripción por correo" loading="lazy" style="width:100%;height:440px;border:0"></iframe></div>` : ""}
     </div>
   </div>
 </section>`
@@ -406,6 +407,7 @@ ${frag(m.slug)}
           <div><label for="cAge">Edad del niño o niña</label><select id="cAge"><option>3 a 5 años</option><option>6 a 8 años</option><option>9 años o más</option></select></div>
           <div class="row"><button class="btn" type="submit">Quiero unirme al Club</button></div>
         </form>
+        <p class="note" style="margin-top:10px">Usamos tu nombre y tu correo solo para gestionar el Club. Más en la <a href="/politica-de-privacidad/">política de privacidad</a>.</p>
         <p class="note" style="margin-top:10px">¿Ya eres socio? <a href="#" id="clubCancel">Darme de baja</a></p>
       </div>
     </div>
@@ -449,7 +451,8 @@ ${frag(m.slug)}
     desc: "Respuestas a lo que más nos consultan: horarios, cómo comprar, reposición de productos, envíos, medios de pago y qué juguete elegir según la edad.",
     body: `${viewhead("❓ Preguntas frecuentes", "Lo que más nos consultan.", [{ name: "Preguntas frecuentes" }])}
 <section id="preguntas"><div class="wrap"><div class="panel reveal">${details(FAQS)}</div>
-<p style="margin-top:16px">¿No encontraste lo que buscabas? ${waBtn("Escríbenos por WhatsApp")}</p></div></section>`
+<p style="margin-top:16px">Más información: <a href="/compras-a-distancia/">compras a distancia, envíos y pagos</a> · <a href="/cambios-y-devoluciones/">cambios y devoluciones</a> · <a href="/politica-de-privacidad/">política de privacidad</a>.</p>
+<p style="margin-top:12px">¿No encontraste lo que buscabas? ${waBtn("Escríbenos por WhatsApp")}</p></div></section>`
   });
 
   /* Cómo llegar */
@@ -474,6 +477,109 @@ ${frag(m.slug)}
     <p style="max-width:60ch;margin-top:16px">Busca el <b>pasillo naranja</b> dentro de la Feria Modelo y el <b>local 45</b>. Atendemos cuatro días a la semana; si vienes de lejos, escríbenos antes por WhatsApp y te confirmamos que tengamos lo que buscas.</p>
   </div>
 </section>`
+  });
+
+  /* Páginas legales */
+  const updated = `<p class="note">Última actualización: ${fechaLarga("2026-11-28")}.</p>`;
+  const legalWrap = inner => `<section><div class="wrap"><div class="artbody legal">\n${updated}\n${inner}\n</div></div></section>`;
+
+  add({
+    path: "/politica-de-privacidad/", crumbs: [{ name: "Política de privacidad" }],
+    title: "Política de privacidad | Mundonin",
+    desc: "Cómo Mundonin usa tus datos: qué recibimos por WhatsApp y correo, con quién los compartimos, cuánto tiempo los guardamos y cómo ejercer tus derechos.",
+    body: `${viewhead("Política de privacidad", "Qué datos recibimos, para qué los usamos y cómo los cuidamos.", [{ name: "Política de privacidad" }])}
+${legalWrap(`<h2>1. Quiénes somos</h2>
+<p>Mundonin es una juguetería y librería ubicada en la ${esc(SITE.streetAddress)}, ${esc(SITE.city)}. Este sitio es mundonin.cl. Para cualquier consulta sobre tus datos, escríbenos por WhatsApp al ${esc(SITE.phoneDisplay)}.</p>
+
+<h2>2. Qué datos recibimos y para qué</h2>
+<ul>
+<li><b>Mensajes de WhatsApp.</b> Los botones de la página abren WhatsApp con un mensaje ya escrito. Solo recibimos lo que tú decides enviar (por ejemplo tu nombre, tu comuna, la edad aproximada del niño o niña y lo que buscas). Lo usamos para responder tu consulta y coordinar una compra, un envío o un retiro.</li>
+<li><b>“Avísame de novedades”.</b> Las categorías que elijas y lo que busques, para avisarte cuando abra el catálogo o llegue algo nuevo.</li>
+<li><b>Club Mundonin.</b> Tu nombre, tu correo y el tramo de edad, para gestionar tu suscripción y enviarte la información de cada cajita. El cobro se hace en una plataforma de pago externa: Mundonin no guarda los datos de tu tarjeta.</li>
+<li><b>Boletín por correo.</b> Cuando activemos el formulario de correo, usaremos tu correo solo para enviarte novedades de Mundonin. Podrás darte de baja en cualquier correo.</li>
+<li><b>Estadísticas de visitas.</b> Usamos Cloudflare Web Analytics para saber cuántas personas visitan cada página. No usa cookies y no te identifica personalmente.</li>
+</ul>
+<p>De los niños y niñas solo pedimos la edad aproximada, nunca su nombre ni otros datos. Este sitio está pensado para adultos.</p>
+
+<h2>3. Lo que este sitio no hace</h2>
+<p>Este sitio no tiene cuentas de usuario ni base de datos: lo que escribes en los formularios solo se usa para armar el mensaje de WhatsApp que tú envías. No usamos cookies de seguimiento ni de publicidad.</p>
+
+<h2>4. Servicios de terceros</h2>
+<ul>
+<li><b>WhatsApp (Meta):</b> para conversar contigo.</li>
+<li><b>Cloudflare:</b> aloja el sitio y mide las visitas.</li>
+<li><b>Google Fonts:</b> carga las tipografías de las páginas; Google recibe tu dirección IP al pedirlas.</li>
+<li><b>Brevo y plataforma de pagos:</b> solo cuando se activen el boletín por correo y el cobro del Club.</li>
+</ul>
+<p>No vendemos ni cedemos tus datos a terceros para fines comerciales.</p>
+
+<h2>5. Cuánto tiempo los guardamos</h2>
+<p>Conservamos tus mensajes mientras sea necesario para atenderte y para cumplir obligaciones legales y tributarias. Tu correo se mantiene hasta que te des de baja.</p>
+
+<h2>6. Tus derechos</h2>
+<p>Puedes pedirnos acceder a tus datos, corregirlos, eliminarlos u oponerte a que los usemos (según la Ley 19.628). También puedes pedir en cualquier momento que dejemos de enviarte novedades. Escríbenos por WhatsApp y lo hacemos.</p>
+
+<h2>7. Cambios a esta política</h2>
+<p>Actualizaremos esta política cuando entre en vigencia la nueva ley de protección de datos personales (Ley 21.719) o si cambia la forma en que usamos tus datos. La fecha de arriba indica la última revisión.</p>
+<p>${waBtn("Escríbenos por WhatsApp", "Hola Mundonin, quiero hacer una consulta sobre mis datos personales.")}</p>`)}`
+  });
+
+  add({
+    path: "/cambios-y-devoluciones/", crumbs: [{ name: "Cambios y devoluciones" }],
+    title: "Cambios y devoluciones | Mundonin",
+    desc: "Cambios y devoluciones en Mundonin: garantía legal por fallas, derecho a retracto de 10 días en compras a distancia y cómo pedirlos por WhatsApp.",
+    body: `${viewhead("Cambios y devoluciones", "Queremos que compres con tranquilidad. Esto es lo que puedes pedir y cómo hacerlo.", [{ name: "Cambios y devoluciones" }])}
+${legalWrap(`<h2>Si el producto tiene una falla</h2>
+<p>La Ley del Consumidor (Ley 19.496) te da garantía legal: si un producto nuevo llega con una falla o no sirve para lo que debía, dentro de los 3 meses desde que lo recibes puedes pedir su reparación gratuita, un cambio o la devolución del dinero. No cubre daños por mal uso.</p>
+<ul>
+<li>Escríbenos por WhatsApp contando qué pasó y enviando una foto.</li>
+<li>Ten a mano tu boleta o comprobante de compra.</li>
+<li>Guarda el producto con su empaque, si lo conservas.</li>
+</ul>
+
+<h2>Si compraste a distancia: derecho a retracto</h2>
+<p>Si compraste por internet o por WhatsApp, sin ver el producto en persona, puedes arrepentirte dentro de 10 días desde que lo recibes. Para eso el producto debe estar sin uso, completo y en su empaque original. Te devolvemos el dinero y coordinamos contigo cómo devolver el producto. El derecho de retracto tiene excepciones legales, por ejemplo los productos hechos a pedido o personalizados.</p>
+
+<h2>Compras hechas en el local</h2>
+<p>Los cambios por gusto, cuando el producto no tiene falla, dependen de cada caso. Escríbenos o pasa por el local y lo conversamos.</p>
+
+<h2>Cómo pedirlo</h2>
+<p>Por WhatsApp, indicando qué compraste, cuándo y qué necesitas. Te respondemos en los horarios de atención: ${esc(SITE.hoursText)}.</p>
+<p>${waBtn("Pedir un cambio o devolución", "Hola Mundonin, quiero hacer una consulta sobre un cambio o devolución.")}</p>
+<p class="note">Este resumen explica tus derechos de forma simple y no reemplaza el texto de la ley.</p>`)}`
+  });
+
+  add({
+    path: "/compras-a-distancia/", crumbs: [{ name: "Compras a distancia" }],
+    title: "Compras a distancia, envíos y pagos | Mundonin",
+    desc: "Cómo comprar a distancia en Mundonin: consulta por WhatsApp, confirmación de disponibilidad, envíos según tu comuna, medios de pago y retiro en la Feria Modelo de Ovalle.",
+    body: `${viewhead("Compras a distancia, envíos y pagos", "Cómo comprar en Mundonin sin ir al local.", [{ name: "Compras a distancia" }])}
+${legalWrap(`<h2>Cómo comprar</h2>
+<ul>
+<li><b>1. Escríbenos por WhatsApp.</b> Cuéntanos qué producto te interesa o qué buscas, la edad y tu presupuesto.</li>
+<li><b>2. Confirmamos disponibilidad.</b> De cada producto tenemos pocas unidades y muchos no se reponen, por eso siempre confirmamos que siga disponible antes de cerrar.</li>
+<li><b>3. Acordamos pago y entrega.</b> Te decimos los medios de pago y si el producto va por envío o lo retiras en el local.</li>
+<li><b>4. Pagas y recibes.</b> Conserva tu comprobante de compra.</li>
+</ul>
+
+<h2>Precios</h2>
+<p>Los precios se informan en pesos chilenos (CLP). Te confirmamos el valor final por WhatsApp antes de que pagues.</p>
+
+<h2>Envíos</h2>
+<p>Escríbenos con tu comuna y te confirmamos si llegamos a tu zona, las opciones disponibles, el costo y el plazo, siempre antes de que pagues.</p>
+
+<h2>Retiro en el local</h2>
+<p>Puedes retirar tu compra en la ${esc(SITE.streetAddress)}, ${esc(SITE.city)}. Atendemos ${esc(SITE.hoursText)}. <a href="/como-llegar/">Ver cómo llegar</a>.</p>
+
+<h2>Medios de pago</h2>
+<p>Te informamos los medios de pago disponibles por WhatsApp, al coordinar tu compra.</p>
+
+<h2>Si quieres cambiar o devolver</h2>
+<p>Revisa <a href="/cambios-y-devoluciones/">cambios y devoluciones</a>: ahí explicamos la garantía legal y el derecho a retracto de 10 días en compras a distancia.</p>
+
+<h2>Quién vende</h2>
+<p>Mundonin, ${esc(SITE.streetAddress)}, ${esc(SITE.city)}, ${esc(SITE.region)}. WhatsApp y teléfono: <a href="tel:${SITE.phoneTel}">${esc(SITE.phoneDisplay)}</a>.</p>
+<p>${waBtn("Consultar por un producto")}</p>`)}`
   });
 
   /* 404 */

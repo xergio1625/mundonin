@@ -2,8 +2,20 @@ import fs from "node:fs";
 import { SITE } from "./data/site.mjs";
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-export const waHref = (text = "Hola Mundonin, quisiera consultar por un producto.") =>
-  `https://wa.me/${SITE.waNumber}?text=${encodeURIComponent(text)}`;
+/* Sin texto, el enlace lleva un mensaje que dice desde qué página escribe el cliente.
+   page() reemplaza el marcador por el mensaje de cada página. */
+export const WA_CTX = "@@WA_CTX@@";
+export const waHref = text => `https://wa.me/${SITE.waNumber}?text=${text === undefined ? WA_CTX : encodeURIComponent(text)}`;
+function waContext(path, title) {
+  if (path === "/") return "Hola Mundonin, vi su página web y quisiera consultar por un producto.";
+  const t = title.replace(/\s*\|\s*Mundonin$/, "");
+  return `Hola Mundonin, vi la página «${t}» (${SITE.url}${path}) y quisiera consultar por un producto.`;
+}
+export const LEGAL = [
+  { label: "Política de privacidad", href: "/politica-de-privacidad/" },
+  { label: "Cambios y devoluciones", href: "/cambios-y-devoluciones/" },
+  { label: "Compras a distancia", href: "/compras-a-distancia/" }
+];
 export const TINTS = ["#f3e2c9","#dcebd8","#f6d9cc","#e6e0cf","#f9ebb8","#d9e6e3"];
 export const READY = !!SITE.catalogUrl;
 export const clp = n => "$" + Number(n).toLocaleString("es-CL");
@@ -75,6 +87,7 @@ function footer() {
     <nav aria-label="Secciones"><ul>${links.map(l => `<li><a href="${l.href}">${l.label}</a></li>`).join("")}</ul></nav>
   </div>
   <p><button class="btn alt sm" type="button" data-share="Mira Mundonin, la juguetería de la Feria Modelo de Ovalle 🧸">📲 Comparte Mundonin con tu familia</button></p>
+  <p class="flinks">${LEGAL.map(l => `<a href="${l.href}">${l.label}</a>`).join(" · ")}</p>
   <p>© Mundonin · ${esc(SITE.streetAddress)}.</p>
 </div></footer>`;
 }
@@ -109,7 +122,7 @@ export function page({ path, title, desc, body, ld = [], css = [], js = [], noin
   }] : [];
   const MN = { wa: SITE.waNumber, catalogUrl: SITE.catalogUrl, clubPrice: SITE.clubPrice, clubPayUrl: SITE.clubPayUrl, clubCancelUrl: SITE.clubCancelUrl };
   const v = f => ASSET[f] ? `?v=${ASSET[f]}` : "";
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
@@ -155,4 +168,5 @@ ${SITE.cfAnalyticsToken ? `<script defer src="https://static.cloudflareinsights.
 </body>
 </html>
 `;
+  return html.replaceAll(WA_CTX, encodeURIComponent(waContext(path, title)));
 }

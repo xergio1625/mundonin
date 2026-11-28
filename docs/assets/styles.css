@@ -243,3 +243,9 @@ dialog h3{font-size:1.4rem}
 .flogo{font-family:'Fredoka';font-size:1.3rem;color:var(--brand);display:block;margin-bottom:4px}
 address{font-style:normal}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* páginas legales */
+.legal h2{font-size:1.3rem;margin:26px 0 6px}
+.legal ul{margin:0 0 14px;padding-left:22px}
+.legal li{margin:0 0 6px;font-size:1.05rem}
+.flinks{font-size:.9rem}
+.flinks a{color:var(--muted)}
