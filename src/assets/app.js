@@ -11,6 +11,21 @@ const waLink = t => `https://wa.me/${MN.wa}?text=${encodeURIComponent(t)}`;
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pageUrl = () => { const c = $('link[rel="canonical"]'); return c ? c.href : location.href.split("#")[0]; };
 
+/* ----- medición de clics (solo actúa si hay una herramienta configurada en site.mjs) ----- */
+function track(name, props){
+  try{
+    if(window.umami && window.umami.track) window.umami.track(name, props);
+    if(window.plausible) window.plausible(name, {props});
+    if(window.gtag) window.gtag("event", name, props);
+  }catch(e){}
+}
+document.addEventListener("click", e=>{
+  const a = e.target.closest('a[href*="wa.me/"],a[href*="api.whatsapp.com"]');
+  if(!a) return;
+  const boton = a.classList.contains("fab") ? "flotante" : (a.dataset.waLabel || a.textContent.trim().replace(/\s+/g," ").slice(0,40) || "whatsapp");
+  track("whatsapp_click", {pagina: location.pathname, boton});
+}, true);
+
 /* ----- aviso y confeti ----- */
 function toast(msg){ const t=$("#toast"); if(!t) return; t.textContent=msg; t.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),2200); }
 function confetti(x,y){
@@ -146,8 +161,25 @@ if($("#notifyForm")){
       cats.length ? `Me interesa: ${cats.join(", ")}` : "",
       what ? `Busco: ${what}${age?` (para ${age})`:""}` : (age ? `Edad: ${age}` : "")
     ].filter(Boolean).join("\n");
+    track("whatsapp_formulario", {pagina: location.pathname, formulario: "avisame"});
     window.open(waLink(msg),"_blank","noopener");
     toast("Listo, te avisamos por WhatsApp 🔔"); e.target.reset();
+  });
+}
+
+/* ----- Regreso a clases: cotizar la lista por WhatsApp ----- */
+if($("#utilesForm")){
+  $("#utilesForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const name=$("#uName").value.trim(), curso=$("#uCurso").value, lista=$("#uLista").value.trim();
+    const msg=[
+      `Hola Mundonin, quiero cotizar útiles escolares${name?` (soy ${name})`:""}.`,
+      `Curso: ${curso}`,
+      lista ? `Mi lista:\n${lista}` : "Aún no tengo la lista oficial; ¿qué me recomiendan?"
+    ].join("\n");
+    track("whatsapp_formulario", {pagina: location.pathname, formulario: "utiles"});
+    window.open(waLink(msg),"_blank","noopener");
+    toast("Listo, seguimos por WhatsApp 🎒");
   });
 }
 
@@ -157,6 +189,7 @@ if($("#clubForm")){
     e.preventDefault();
     if(MN.clubPayUrl){ window.open(MN.clubPayUrl,"_blank","noopener"); return; }
     const msg=`Hola Mundonin, soy ${$("#cName").value.trim()} (${$("#cMail").value.trim()}). Quiero unirme al Club Mundonin (${clp(MN.clubPrice)} al mes) para un niño o niña de ${$("#cAge").value}. ¿Me envían el enlace de pago?`;
+    track("whatsapp_formulario", {pagina: location.pathname, formulario: "club"});
     window.open(waLink(msg),"_blank","noopener");
     toast("Listo, te escribimos por WhatsApp ⭐");
   });

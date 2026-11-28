@@ -249,3 +249,8 @@ address{font-style:normal}
 .legal li{margin:0 0 6px;font-size:1.05rem}
 .flinks{font-size:.9rem}
 .flinks a{color:var(--muted)}
+a.chip{text-decoration:none;display:inline-block}
+a.chip:hover{border-color:var(--brand)}
+.agelist{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.agelist li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0}
+.agelist b{display:block;color:var(--brand);font-family:'Fredoka';font-size:1.05rem}

@@ -3,6 +3,7 @@ import { SITE } from "./data/site.mjs";
 import { ARTICLES } from "./data/articles.mjs";
 import { TIPS } from "./data/tips.mjs";
 import { CLUB_FAQS } from "./data/club-faqs.mjs";
+import { CATEGORIES } from "./data/categories.mjs";
 import { esc, waHref, TINTS, READY, clp, fechaLarga, page, viewhead, toyStoreLd } from "./layout.mjs";
 
 const frag = name => fs.readFileSync(new URL(`./imprimibles/${name}.html`, import.meta.url), "utf8");
@@ -10,6 +11,15 @@ const details = items => items.map(([q, a]) => `<details><summary>${esc(q.replac
 const catalogBtn = (label, cls = "") => `<a class="btn${cls ? " " + cls : ""}" href="${esc(SITE.catalogUrl)}" target="_blank" rel="noopener">${label}</a>`;
 const waBtn = (label, text, cls = "") => `<a class="btn wa${cls ? " " + cls : ""}" href="${waHref(text)}" target="_blank" rel="noopener">${label}</a>`;
 const ART_TAGS = ["Opinión", "Guía", "Reseña", "Consejo"];
+
+/* Invitación a suscribirse por correo: solo aparece cuando hay un formulario de Brevo (brevoFormUrl en site.mjs) */
+const emailCta = () => SITE.brevoFormUrl ? `<section><div class="wrap"><div class="panel catstate reveal">
+  <div><h3>📧 Recibe las novedades por correo</h3><p class="sub">Te avisamos cuando abra el catálogo y cuando llegue algo nuevo. Puedes darte de baja cuando quieras.</p></div>
+  <a class="btn" href="/avisame/">Suscribirme</a>
+</div></div></section>` : "";
+
+/* Bloque "catálogo" reutilizable al final de algunas páginas */
+const catalogPanelSection = () => `<section><div class="wrap">${catalogPanel()}</div></section>`;
 
 /* ---------- piezas reutilizables ---------- */
 const artCard = (a, i) => `<article class="card artcard reveal" data-tag="${esc(a.tag)}" style="--d:${(i % 6) * 70}ms">
@@ -29,6 +39,8 @@ const catalogPanel = h2 => `<div class="panel catstate reveal">
   </div>
 </div>`;
 
+const A = SITE.analytics || {};
+const clickTool = () => A.umamiWebsiteId ? "Umami" : A.plausibleDomain ? "Plausible" : A.ga4Id ? "Google Analytics" : "";
 const FAQS = [
   ["¿Dónde están y cuándo atienden?", `Estamos en la ${SITE.streetAddress}, en ${SITE.city}. El local atiende ${SITE.hoursText}.`],
   ["¿Puedo comprar por la página?", READY
@@ -62,7 +74,11 @@ const IMP = [
   { slug: "calendario", em: "📅", name: "Calendario de retos", blurb: "Una actividad por semana para toda la familia.",
     title: "Calendario de retos familiares para imprimir", h1: "📅 Calendario de retos familiares",
     desc: "Calendario mensual con un reto de juego por semana para hacer en familia. Elige el mes, imprímelo y márquenlo juntos.",
-    intro: "Un reto por semana para jugar en familia. Elige el mes y marquen cada día que jueguen juntos." }
+    intro: "Un reto por semana para jugar en familia. Elige el mes y marquen cada día que jueguen juntos." },
+  { slug: "lista-utiles", em: "🎒", name: "Lista de útiles", blurb: "Checklist por nivel para el regreso a clases.",
+    title: "Lista de útiles escolares para imprimir, por nivel", h1: "🎒 Lista de útiles para imprimir",
+    desc: "Lista de útiles escolares para imprimir gratis, por nivel: pre-kínder y kínder, básica y media. Una base para no olvidar lo esencial en el regreso a clases.",
+    intro: "Elige el nivel e imprime una lista base para no olvidar lo esencial. Revisa siempre la lista oficial de tu colegio." }
 ];
 
 /* ---------- construcción ---------- */
@@ -118,6 +134,22 @@ export function buildPages() {
 
 <section id="catalogoEstado"><div class="wrap">${catalogPanel()}</div></section>
 
+<section id="categorias">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><h2>Lo que encontrarás</h2><p>Elige una categoría y mira cómo escoger según la edad.</p></div><a class="btn alt sm" href="/categorias/">Ver categorías</a></div>
+    <div class="chips">${CATEGORIES.map(c => `<a class="chip" href="/categorias/${c.slug}/">${c.em} ${esc(c.name)}</a>`).join("")}</div>
+  </div>
+</section>
+
+<section id="regresoClases">
+  <div class="wrap">
+    <div class="panel catstate reveal">
+      <div><h2>🎒 Regreso a clases</h2><p class="sub">Lista de útiles imprimible, guía para elegir mochila y cotización por WhatsApp.</p></div>
+      <a class="btn" href="/regreso-a-clases/">Preparar el regreso a clases</a>
+    </div>
+  </div>
+</section>
+
 <section id="suscribete">
   <div class="wrap">
     <div class="panel reveal" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap">
@@ -147,7 +179,7 @@ export function buildPages() {
 <section>
   <div class="wrap">
     <div class="sec-head reveal"><div><h2>Lo que encontrarás</h2><p>Juguetes y útiles para todas las edades, en estas categorías.</p></div></div>
-    <div class="chips">${SITE.cats.map(c => `<span class="chip" style="cursor:default">${esc(c)}</span>`).join("")}</div>
+    <div class="chips">${CATEGORIES.map(c => `<a class="chip" href="/categorias/${c.slug}/">${c.em} ${esc(c.name)}</a>`).join("")}</div>
   </div>
 </section>
 ${READY ? "" : `<section id="mientras">
@@ -348,7 +380,8 @@ ${frag(m.slug)}
       <div class="grid">${rel.map(artCard).join("")}</div>
     </div>
   </div>
-</section>`
+</section>
+${emailCta()}`
     }, { lastmod: a.date });
   });
 
@@ -479,6 +512,156 @@ ${frag(m.slug)}
 </section>`
   });
 
+  /* Categorías: portada y una página por categoría */
+  add({
+    path: "/categorias/", crumbs: [{ name: "Categorías" }],
+    title: "Categorías de juguetes y librería en Ovalle | Mundonin",
+    desc: "Peluches, animales, juegos de mesa, autos y carritos, mochilas y librería en Ovalle. Elige una categoría y mira cómo escoger según la edad.",
+    body: `${viewhead("Categorías", "Elige una categoría y mira cómo escoger según la edad. Todo llega en pocas unidades.", [{ name: "Categorías" }])}
+<section>
+  <div class="wrap">
+    <div class="tiles">
+      ${CATEGORIES.map((c, i) => `<a class="tile reveal" style="--d:${i * 60}ms" href="/categorias/${c.slug}/"><span class="em" aria-hidden="true">${c.em}</span><h3>${esc(c.name)}</h3><p>${esc(c.short)}</p></a>`).join("\n      ")}
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="panel catstate reveal">
+      <div><h2>🎒 Regreso a clases</h2><p class="sub">Lista de útiles imprimible, guía para elegir mochila y cotización por WhatsApp.</p></div>
+      <a class="btn" href="/regreso-a-clases/">Preparar el regreso a clases</a>
+    </div>
+  </div>
+</section>
+${catalogPanelSection()}`
+  });
+
+  for (const c of CATEGORIES) {
+    const arts = ARTICLES.filter(a => a.cat === c.cat).slice(0, 3);
+    const others = CATEGORIES.filter(x => x.slug !== c.slug);
+    const lower = c.name.toLowerCase();
+    add({
+      path: `/categorias/${c.slug}/`,
+      crumbs: [{ name: "Categorías", path: "/categorias/" }, { name: c.name }],
+      title: c.title, desc: c.desc,
+      body: `${viewhead(c.h1, c.sub, [{ name: "Categorías", path: "/categorias/" }, { name: c.name }])}
+<section>
+  <div class="wrap">
+    <div class="artbody legal">
+      <p>${esc(c.intro)}</p>
+      <h2>Qué mirar según la edad</h2>
+      <ul class="agelist">${c.ages.map(([a, t]) => `<li><b>${esc(a)}</b>${esc(t)}</li>`).join("")}</ul>
+      <h2>Consejos para elegir</h2>
+      <ul>${c.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      <h2>Preguntas frecuentes</h2>
+      ${details(c.faqs)}
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="panel catstate reveal">
+      <div>
+        <h2>${c.em} ¿Buscas ${esc(lower)}?</h2>
+        <p class="sub">${READY ? "Mira el catálogo o escríbenos y te ayudamos a elegir." : "Escríbenos y te contamos qué tenemos hoy: cambia seguido porque llega en pocas unidades."}</p>
+      </div>
+      <div class="row">
+        ${waBtn(`Consultar por ${lower}`, `Hola Mundonin, quiero consultar por ${lower}. (Vi la página ${SITE.url}/categorias/${c.slug}/)`)}
+        ${READY ? catalogBtn("🛍️ Ver el catálogo", "alt") : `<a class="btn alt" href="/avisame/">🔔 Avísame cuando haya ${esc(lower)}</a>`}
+      </div>
+    </div>
+  </div>
+</section>
+${["mochilas", "libreria"].includes(c.slug) ? `<section><div class="wrap"><div class="panel reveal"><h2 style="font-size:1.3rem">🎒 Regreso a clases</h2><p class="sub">Lista de útiles imprimible, cómo elegir mochila y cotización por WhatsApp.</p><a class="btn alt" href="/regreso-a-clases/">Ver la guía</a></div></div></section>` : ""}
+${arts.length ? `<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><div><h2>Para leer</h2><p>Artículos relacionados con ${esc(lower)}.</p></div></div>
+    <div class="grid">${arts.map(artCard).join("")}</div>
+  </div>
+</section>` : ""}
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><div><h2>Otras categorías</h2></div><a class="btn alt sm" href="/categorias/">Ver todas</a></div>
+    <div class="chips">${others.map(o => `<a class="chip" href="/categorias/${o.slug}/">${o.em} ${esc(o.name)}</a>`).join("")}</div>
+  </div>
+</section>`
+    });
+  }
+
+  /* Regreso a clases */
+  const a3 = ARTICLES.find(a => a.id === "a3");
+  const REGRESO_FAQS = [
+    ["¿Cuándo conviene comprar los útiles?", "Cuando tengas la lista oficial del colegio. Revisarla con tiempo evita comprar a última hora, y de cada producto tenemos pocas unidades."],
+    ["¿Puedo mandarles la lista de mi colegio?", "Sí. Usa el formulario de esta página o escríbenos por WhatsApp y te contamos qué tenemos de lo que necesitas."],
+    ["¿Qué compro primero?", "Lo esencial: cuadernos, lápices y estuche. Los lápices de colores y otros artículos se pueden ir completando durante el año."],
+    ["¿Hacen envíos?", "Escríbenos con tu comuna y te confirmamos. Más detalles en compras a distancia, envíos y pagos."]
+  ];
+  add({
+    path: "/regreso-a-clases/", crumbs: [{ name: "Regreso a clases" }],
+    title: "Regreso a clases: lista de útiles, mochilas y estuches | Mundonin",
+    desc: "Prepara el regreso a clases con calma: lista de útiles imprimible por nivel, cómo elegir mochila y estuche, y cotiza tu lista por WhatsApp en Mundonin, Ovalle.",
+    body: `${viewhead("🎒 Regreso a clases", "Prepárate con calma: lo esencial primero y el resto a medida que avanza el año.", [{ name: "Regreso a clases" }])}
+<section id="cotiza">
+  <div class="wrap">
+    <div class="famgrid">
+      <div class="panel reveal">
+        <h2 style="font-size:1.3rem">Cotiza tu lista por WhatsApp</h2>
+        <p class="sub">Cuéntanos el curso y pega la lista del colegio. Te contamos qué tenemos de lo que necesitas.</p>
+        <form id="utilesForm" class="form-grid" style="grid-template-columns:1fr">
+          <div><label for="uName">Tu nombre (opcional)</label><input type="text" id="uName" maxlength="40" autocomplete="given-name"></div>
+          <div><label for="uCurso">Curso</label><select id="uCurso"><option>Pre-kínder o kínder</option><option selected>1° a 4° básico</option><option>5° a 8° básico</option><option>Enseñanza media</option></select></div>
+          <div><label for="uLista">Lista de útiles (opcional)</label><textarea id="uLista" rows="5" maxlength="900" placeholder="Pega aquí la lista o escribe lo que necesitas"></textarea></div>
+          <div class="row"><button class="btn wa" type="submit">Enviar mi lista por WhatsApp</button></div>
+        </form>
+        <p class="note" style="margin-top:10px">Al enviar se abre WhatsApp con tu mensaje. Usamos tus datos solo para responderte. Más en la <a href="/politica-de-privacidad/">política de privacidad</a>.</p>
+      </div>
+      <div class="panel reveal" style="--d:100ms">
+        <h2 style="font-size:1.3rem">🖨️ Lista de útiles imprimible</h2>
+        <p class="sub">Una base por nivel para no olvidar lo esencial. Revisa siempre la lista oficial de tu colegio.</p>
+        <a class="btn" href="/imprimibles/lista-utiles/">Imprimir la lista</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><div><h2>Cómo armar la lista sin gastar de más</h2><p>Cuatro pasos simples.</p></div></div>
+    <div class="steps">
+      <div class="step reveal"><span class="em" aria-hidden="true">1️⃣</span><h3>Espera la lista oficial</h3><p>Cada colegio pide cosas distintas. Mejor comprar con la lista en la mano.</p></div>
+      <div class="step reveal" style="--d:70ms"><span class="em" aria-hidden="true">2️⃣</span><h3>Primero lo esencial</h3><p>Cuadernos, lápices y estuche. Lo demás puede llegar después.</p></div>
+      <div class="step reveal" style="--d:140ms"><span class="em" aria-hidden="true">3️⃣</span><h3>Completa con calma</h3><p>Lápices de colores, regla y otros útiles se van sumando durante el año.</p></div>
+      <div class="step reveal" style="--d:210ms"><span class="em" aria-hidden="true">4️⃣</span><h3>Marca todo con el nombre</h3><p>Un estuche sin nombre es un estuche perdido.</p></div>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="artbody legal">
+      <h2>Cómo elegir la mochila</h2>
+      <ul>
+        <li>Espalda acolchada y tirantes anchos y ajustables.</li>
+        <li>Cierres firmes y que el niño o la niña pueda ponérsela solo.</li>
+        <li>Como referencia, cargada no debería pasar del 10% de su peso.</li>
+        <li>Que tenga el diseño que le gusta: se la querrá poner.</li>
+      </ul>
+      <p><a href="/categorias/mochilas/">Ver más sobre mochilas</a> · <a href="/categorias/libreria/">Ver más sobre útiles y librería</a>${a3 ? ` · <a href="/articulos/${a3.slug}/">Leer la guía de mochila y útiles</a>` : ""}</p>
+      <h2>Preguntas frecuentes</h2>
+      ${details(REGRESO_FAQS)}
+      <p>Más información: <a href="/compras-a-distancia/">compras a distancia, envíos y pagos</a>.</p>
+    </div>
+  </div>
+</section>
+${emailCta()}
+<section>
+  <div class="wrap">
+    <div class="panel catstate reveal">
+      <div><h2>¿Prefieres escribirnos directo?</h2><p class="sub">Cuéntanos el curso y qué necesitas.</p></div>
+      ${waBtn("Escribir por WhatsApp", "Hola Mundonin, quiero consultar por útiles y mochilas para el regreso a clases. (Vi la página " + SITE.url + "/regreso-a-clases/)")}
+    </div>
+  </div>
+</section>`
+  });
+
   /* Páginas legales */
   const updated = `<p class="note">Última actualización: ${fechaLarga("2026-11-28")}.</p>`;
   const legalWrap = inner => `<section><div class="wrap"><div class="artbody legal">\n${updated}\n${inner}\n</div></div></section>`;
@@ -497,17 +680,18 @@ ${legalWrap(`<h2>1. Quiénes somos</h2>
 <li><b>“Avísame de novedades”.</b> Las categorías que elijas y lo que busques, para avisarte cuando abra el catálogo o llegue algo nuevo.</li>
 <li><b>Club Mundonin.</b> Tu nombre, tu correo y el tramo de edad, para gestionar tu suscripción y enviarte la información de cada cajita. El cobro se hace en una plataforma de pago externa: Mundonin no guarda los datos de tu tarjeta.</li>
 <li><b>Boletín por correo.</b> Cuando activemos el formulario de correo, usaremos tu correo solo para enviarte novedades de Mundonin. Podrás darte de baja en cualquier correo.</li>
-<li><b>Estadísticas de visitas.</b> Usamos Cloudflare Web Analytics para saber cuántas personas visitan cada página. No usa cookies y no te identifica personalmente.</li>
+<li><b>Estadísticas de visitas.</b> Usamos Cloudflare Web Analytics para saber cuántas personas visitan cada página. No usa cookies y no te identifica personalmente.${clickTool() ? ` También medimos cuántas veces se toca cada botón de WhatsApp con ${clickTool()}, sin guardar tu nombre ni tu número.` : ""}</li>
 </ul>
 <p>De los niños y niñas solo pedimos la edad aproximada, nunca su nombre ni otros datos. Este sitio está pensado para adultos.</p>
 
 <h2>3. Lo que este sitio no hace</h2>
-<p>Este sitio no tiene cuentas de usuario ni base de datos: lo que escribes en los formularios solo se usa para armar el mensaje de WhatsApp que tú envías. No usamos cookies de seguimiento ni de publicidad.</p>
+<p>Este sitio no tiene cuentas de usuario ni base de datos: lo que escribes en los formularios solo se usa para armar el mensaje de WhatsApp que tú envías. ${A.ga4Id ? "Google Analytics usa cookies para medir visitas y clics; puedes bloquearlas desde tu navegador. No usamos cookies de publicidad." : "No usamos cookies de seguimiento ni de publicidad."}</p>
 
 <h2>4. Servicios de terceros</h2>
 <ul>
 <li><b>WhatsApp (Meta):</b> para conversar contigo.</li>
 <li><b>Cloudflare:</b> aloja el sitio y mide las visitas.</li>
+${clickTool() ? `<li><b>${clickTool()}:</b> mide los clics en los botones de WhatsApp.</li>` : ""}
 <li><b>Google Fonts:</b> carga las tipografías de las páginas; Google recibe tu dirección IP al pedirlas.</li>
 <li><b>Brevo y plataforma de pagos:</b> solo cuando se activen el boletín por correo y el cobro del Club.</li>
 </ul>

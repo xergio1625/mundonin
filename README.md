@@ -22,3 +22,14 @@ Cuando el catálogo esté listo: pega su enlace en `catalogUrl`, ejecuta `node b
 - `build.mjs` genera `docs/_headers` (seguridad y caché) y `docs/_redirects` (direcciones cortas y `/wa`, enlace directo a WhatsApp para redes sociales).
 - La redirección de `www.mundonin.cl` a `mundonin.cl` se crea en el panel (Rules > Redirect Rules), porque `_redirects` no distingue dominios.
 - Analítica: actívala con un clic en el proyecto de Pages, o pega el token en `cfAnalyticsToken` (`src/data/site.mjs`).
+
+## Medir clics a WhatsApp
+- El sitio ya registra cada clic a WhatsApp (botones, botón flotante y formularios) con el nombre de la página y del botón, pero solo envía datos si hay una herramienta configurada.
+- Elige una en `src/data/site.mjs`, campo `analytics`: `umamiWebsiteId` (recomendada, gratis y sin cookies), `plausibleDomain` o `ga4Id`. Luego `node build.mjs` y subir `docs/`.
+- La política de privacidad se ajusta sola según la herramienta elegida.
+
+## Formulario de correo (Brevo)
+- Pega el enlace del formulario en `brevoFormUrl` (`src/data/site.mjs`). Aparece en `/avisame/` y se muestran invitaciones a suscribirse en artículos y en regreso a clases. Mientras esté vacío, nada de eso se ve.
+
+## Categorías y regreso a clases
+- Los textos de cada categoría están en `src/data/categories.mjs`. La guía de regreso a clases y la lista de útiles imprimible están en `src/pages.mjs` y `src/imprimibles/`.

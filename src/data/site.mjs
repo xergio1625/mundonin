@@ -23,6 +23,13 @@ export const SITE = {
      Si prefieres instalarla a mano, pega aquí el token del sitio. */
   cfAnalyticsToken: "",
 
+  /* Medición de clics a WhatsApp: elige UNA herramienta y deja vacías las demás.
+     Recomendada: Umami Cloud (gratis, sin cookies). Pega el "Website ID".
+       umamiWebsiteId: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+       plausibleDomain: "mundonin.cl"   (Plausible, de pago)
+       ga4Id: "G-XXXXXXXXXX"            (Google Analytics; usa cookies) */
+  analytics: { umamiWebsiteId: "", plausibleDomain: "", ga4Id: "" },
+
   /* Suscripciones (opcionales) */
   brevoFormUrl: "",      // enlace del formulario de Brevo
   waChannelUrl: "",      // enlace al canal de WhatsApp

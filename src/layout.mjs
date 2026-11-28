@@ -27,7 +27,10 @@ export const HAS_OG = fs.existsSync(new URL("./assets/og.png", import.meta.url))
 
 const NAV = [
   { label: "Inicio", href: "/" },
-  { label: "Catálogo", href: "/catalogo/" },
+  { label: "Catálogo", children: [
+    { label: "🛍️ Ver el catálogo", href: "/catalogo/" },
+    { label: "🧸 Categorías", href: "/categorias/" },
+    { label: "🎒 Regreso a clases", href: "/regreso-a-clases/" } ] },
   { label: "En familia", children: [
     { label: "🎮 Jugar en familia", href: "/jugar-en-familia/" },
     { label: "🖨️ Imprimibles gratis", href: "/imprimibles/" } ] },
@@ -68,6 +71,7 @@ function ticker() {
     "🆕 Novedades que no siempre se reponen",
     "💬 Consulta por WhatsApp",
     `📍 ${SITE.streetAddress}`,
+    "🎒 Regreso a clases: arma tu lista de útiles",
     "🎁 Regalo envuelto en el local",
     `🕘 ${SITE.hoursShort}`
   ];
@@ -110,6 +114,15 @@ export const viewhead = (h1, sub, crumbs = []) => `<div class="viewhead"><div cl
   ${crumbs.length ? `<nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a>${crumbs.map(c => c.path ? ` › <a href="${c.path}">${esc(c.name)}</a>` : ` › <span aria-current="page">${esc(c.name)}</span>`).join("")}</nav>` : ""}
   <h1>${h1}</h1>${sub ? `\n  <p>${sub}</p>` : ""}
 </div></div>`;
+
+/* Herramienta de medición (solo se carga la que esté configurada en site.mjs) */
+function analyticsScripts() {
+  const A = SITE.analytics || {};
+  if (A.umamiWebsiteId) return `<script defer src="https://cloud.umami.is/script.js" data-website-id="${esc(A.umamiWebsiteId)}"></script>`;
+  if (A.plausibleDomain) return `<script defer data-domain="${esc(A.plausibleDomain)}" src="https://plausible.io/js/script.js"></script>`;
+  if (A.ga4Id) return `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(A.ga4Id)}"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","${esc(A.ga4Id)}",{anonymize_ip:true})</script>`;
+  return "";
+}
 
 /* page({...}) devuelve el HTML completo */
 export function page({ path, title, desc, body, ld = [], css = [], js = [], noindex = false, ogType = "website", crumbs = [] }) {
@@ -164,6 +177,7 @@ ${footer()}
 <script>window.MN=${JSON.stringify(MN)}</script>
 <script src="/assets/app.js${v("app.js")}" defer></script>
 ${js.map(f => `<script src="/assets/${f}${v(f)}" defer></script>`).join("\n")}
+${analyticsScripts()}
 ${SITE.cfAnalyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: SITE.cfAnalyticsToken })}'></script>` : ""}
 </body>
 </html>

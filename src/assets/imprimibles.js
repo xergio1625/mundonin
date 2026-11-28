@@ -178,4 +178,20 @@ function drawCal(){
 $("#kMonth").onchange=drawCal;
 drawCal();
 }
+
+if(document.getElementById("listaBox")){
+  /* ---- lista de útiles ---- */
+  const LISTAS = {
+    pre:["Cuaderno o croquera grande","Estuche","Lápices de colores gruesos","Lápices de cera","Lápiz grafito grueso","Goma de borrar","Sacapuntas","Tijeras de punta roma","Pegamento en barra","Plasticina","Delantal o cotona","Mochila","Colación y botella de agua"],
+    b1:["Cuadernos (según la lista del colegio)","Estuche","Lápiz grafito","Goma de borrar","Sacapuntas con depósito","Lápices de colores","Regla de 20 cm","Tijeras de punta roma","Pegamento en barra","Carpeta o archivador","Cuaderno de comunicaciones","Mochila","Botella de agua"],
+    b2:["Cuadernos (según la lista del colegio)","Estuche","Lápiz grafito y portaminas","Lápices pasta azul, negro y rojo","Goma de borrar","Destacadores","Regla de 30 cm","Transportador y compás (si lo pide el colegio)","Pegamento en barra","Tijeras","Carpeta o archivador","Mochila","Botella de agua"],
+    media:["Cuadernos universitarios (según la lista del colegio)","Estuche","Lápices pasta azul, negro y rojo","Lápiz grafito y portaminas","Goma y corrector","Destacadores","Regla, escuadra y transportador","Calculadora (si la pide el colegio)","Carpetas o archivadores","Block de apuntes","Mochila","Botella de agua"]
+  };
+  function drawLista(){
+    const items = [...LISTAS[$("#uLevel").value], "", "", "", ""];
+    $("#listaBox").innerHTML = items.map(i => `<li>${i ? esc(i) : "&nbsp;"}</li>`).join("");
+  }
+  $("#uLevel").onchange = drawLista;
+  drawLista();
+}
 })();
