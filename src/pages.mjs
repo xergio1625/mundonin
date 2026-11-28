@@ -162,7 +162,7 @@ export function buildPages() {
 <section id="ultimosArt">
   <div class="wrap">
     <div class="sec-head reveal"><div><h2>📰 Lo último en consejos y opiniones</h2><p>Lecturas cortas para elegir mejor.</p></div><a class="btn alt sm" href="/articulos/">Ver todos</a></div>
-    <div class="grid">${ARTICLES.slice(0, 3).map(artCard).join("")}</div>
+    <div class="grid fit">${ARTICLES.slice(0, 3).map(artCard).join("")}</div>
   </div>
 </section>`
   });
@@ -377,7 +377,7 @@ ${frag(m.slug)}
     </article>
     <div class="artrel">
       <div class="sec-head"><div><h2>Te puede interesar</h2></div><a class="btn alt sm" href="/articulos/">Ver todos</a></div>
-      <div class="grid">${rel.map(artCard).join("")}</div>
+      <div class="grid fit">${rel.map(artCard).join("")}</div>
     </div>
   </div>
 </section>

@@ -254,3 +254,9 @@ a.chip:hover{border-color:var(--brand)}
 .agelist{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
 .agelist li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0}
 .agelist b{display:block;color:var(--brand);font-family:'Fredoka';font-size:1.05rem}
+/* 3 tarjetas ocupan todo el ancho en vez de quedar pegadas a la izquierda */
+.grid.fit{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+/* el texto de las páginas de guía se alinea con el título y los paneles */
+.artbody.legal{margin-left:0}
+.legal ul.agelist{padding-left:0}
+.legal .agelist li{font-size:1rem;margin:0}
