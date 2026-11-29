@@ -40,3 +40,7 @@ Cuando el catálogo esté listo: pega su enlace en `catalogUrl`, ejecuta `node b
 - Cada opinión indica si la persona "Compró en Mundonin" o solo "Conoce Mundonin". Usa `cliente` solo si de verdad compró.
 - Solo se enlazan perfiles https de Instagram, Facebook o TikTok. No se agregan estrellas ni datos de reseñas para Google.
 - Cuando el perfil de Google esté verificado, pega el enlace para pedir reseñas en `googleReviewUrl` (`src/data/site.mjs`).
+
+## Guía de regalos por edad
+- Los textos de `/regalos/` y de cada edad (bebés, 1 año, 2, 3, 4 y 5, 6 y 7, 8 a 10, 11 o más) están en `src/data/regalos.mjs`. Para cambiar una idea, un consejo o una pregunta, edita ahí y ejecuta `node build.mjs`.
+- Son consejos generales de juego y seguridad, sin precios ni stock. Cada idea enlaza a su categoría.

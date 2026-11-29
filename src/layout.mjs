@@ -35,6 +35,7 @@ const NAV = [
     { label: "🎮 Jugar en familia", href: "/jugar-en-familia/" },
     { label: "🖨️ Imprimibles gratis", href: "/imprimibles/" } ] },
   { label: "Consejos y opiniones", children: [
+    { label: "🎁 Qué regalar según la edad", href: "/regalos/" },
     { label: "📰 Artículos y opiniones", href: "/articulos/" },
     { label: "💡 Consejos rápidos", href: "/consejos/" } ] },
   { label: "⭐ Club", href: "/club/" },

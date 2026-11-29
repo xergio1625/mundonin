@@ -5,6 +5,7 @@ import { TIPS } from "./data/tips.mjs";
 import { CLUB_FAQS } from "./data/club-faqs.mjs";
 import { CATEGORIES } from "./data/categories.mjs";
 import { OPINIONES } from "./data/opiniones.mjs";
+import { EDADES } from "./data/regalos.mjs";
 import { esc, waHref, TINTS, READY, clp, fechaLarga, page, viewhead, toyStoreLd } from "./layout.mjs";
 
 const frag = name => fs.readFileSync(new URL(`./imprimibles/${name}.html`, import.meta.url), "utf8");
@@ -172,6 +173,13 @@ export function buildPages() {
   <div class="wrap">
     <div class="sec-head reveal"><div><h2>Lo que encontrarás</h2><p>Elige una categoría y mira cómo escoger según la edad.</p></div><a class="btn alt sm" href="/categorias/">Ver categorías</a></div>
     <div class="chips">${CATEGORIES.map(c => `<a class="chip" href="/categorias/${c.slug}/">${c.em} ${esc(c.name)}</a>`).join("")}</div>
+  </div>
+</section>
+
+<section id="regalosEdad">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><h2>🎁 ¿Qué regalo busco?</h2><p>Ideas según la edad del niño o la niña.</p></div><a class="btn alt sm" href="/regalos/">Ver la guía</a></div>
+    <div class="chips">${EDADES.map(e => `<a class="chip" href="/regalos/${e.slug}/">${e.em} ${esc(e.short)}</a>`).join("")}</div>
   </div>
 </section>
 
@@ -696,6 +704,104 @@ ${emailCta()}
     </div>
   </div>
 </section>`
+  });
+
+  /* Guía de regalos por edad */
+  const artById = id => ARTICLES.find(a => a.id === id);
+  add({
+    path: "/regalos/", crumbs: [{ name: "Regalos por edad" }],
+    title: "Qué regalar según la edad: guía de regalos para niños | Mundonin",
+    desc: "Guía de regalos para niños por edad, de bebés a 11 años o más: cómo juegan, qué elegir y qué evitar. Ideas para acertar, con ayuda en Ovalle.",
+    body: `${viewhead("🎁 Qué regalar según la edad", "Ideas para acertar con cada niño o niña, de bebés a preadolescentes.", [{ name: "Regalos por edad" }])}
+<section>
+  <div class="wrap">
+    <p class="reveal" style="max-width:62ch">Cada edad juega distinto. Elige la del niño o la niña y mira cómo juega, qué ideas sirven y qué conviene evitar. Todos nuestros productos llegan en pocas unidades, así que si algo te gusta, consúltalo pronto.</p>
+    <div class="tiles" style="margin-top:16px">
+      ${EDADES.map((e, i) => `<a class="tile reveal" style="--d:${i * 60}ms" href="/regalos/${e.slug}/"><span class="em" aria-hidden="true">${e.em}</span><h3>${esc(e.short)}</h3><p>${esc(e.sub)}</p></a>`).join("\n      ")}
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="artbody legal">
+      <h2>La fórmula de los tres regalos</h2>
+      <p>Si no quieres un solo regalo grande, piensa en tres: <b>uno pequeño</b>, para abrir primero y dar alegría de inmediato; <b>uno principal</b>, el que se va a usar todos los días; y <b>uno para compartir</b>, que se juega en familia. Cada guía por edad trae ideas para los tres.</p>
+      <h2>Según la ocasión</h2>
+      <ul>
+        ${["a7", "a8", "a10"].map(artById).filter(Boolean).map(a => `<li><a href="/articulos/${a.slug}/">${esc(a.title)}</a></li>`).join("\n        ")}
+      </ul>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="panel catstate reveal">
+      <div><h2>¿Prefieres que te ayudemos?</h2><p class="sub">Cuéntanos la edad y cuánto quieres gastar, y te sugerimos opciones.</p></div>
+      ${waBtn("Pedir una recomendación", "Hola Mundonin, busco un regalo. Les cuento la edad y mi presupuesto: ")}
+    </div>
+  </div>
+</section>`
+  });
+
+  EDADES.forEach((e, i) => {
+    const prev = EDADES[i - 1], next = EDADES[i + 1];
+    const others = EDADES.filter(x => x.slug !== e.slug);
+    const arts = (i >= 5 ? ["a3", "a7", "a10"] : ["a7", "a8", "a10"]).map(artById).filter(Boolean);
+    add({
+      path: `/regalos/${e.slug}/`,
+      crumbs: [{ name: "Regalos por edad", path: "/regalos/" }, { name: e.short }],
+      title: e.title, desc: e.desc,
+      body: `${viewhead(e.h1, e.sub, [{ name: "Regalos por edad", path: "/regalos/" }, { name: e.short }])}
+<section>
+  <div class="wrap">
+    <div class="artbody legal">
+      <p>${esc(e.intro)}</p>
+      <h2>Cómo juegan a esta edad</h2>
+      <ul>${e.como.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      <h2>Ideas según lo que le gusta</h2>
+      <ul class="agelist">${e.ideas.map(([n, t, s]) => `<li><b><a href="/categorias/${s}/">${esc(n)}</a></b>${esc(t)}</li>`).join("")}</ul>
+      <h2>Un regalo pequeño, uno principal y uno para compartir</h2>
+      <ul>
+        <li><b>Pequeño:</b> ${esc(e.formula.pequeno)}</li>
+        <li><b>Principal:</b> ${esc(e.formula.principal)}</li>
+        <li><b>Para compartir:</b> ${esc(e.formula.compartir)}</li>
+      </ul>
+      <h2>Mejor evitar</h2>
+      <ul>${e.evitar.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      <h2>Preguntas frecuentes</h2>
+      ${details(e.faqs)}
+      <p class="note">Son consejos generales. Ante cualquier duda sobre el desarrollo o la salud de tu hijo o hija, consulta a su pediatra.</p>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="panel catstate reveal">
+      <div>
+        <h2>🎁 ¿Buscas un regalo para un ${esc(e.label)}?</h2>
+        <p class="sub">${READY ? "Mira el catálogo o escríbenos y te ayudamos a elegir." : "Escríbenos y te sugerimos opciones de lo que tenemos hoy: llega en pocas unidades y cambia seguido."}</p>
+      </div>
+      <div class="row">
+        ${waBtn("Pedir una recomendación", `Hola Mundonin, busco un regalo para un ${e.label}. (Vi la página ${SITE.url}/regalos/${e.slug}/)`)}
+        ${READY ? catalogBtn("🛍️ Ver el catálogo", "alt") : `<a class="btn alt" href="/avisame/">🔔 Avísame de novedades</a>`}
+      </div>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><div><h2>Otras edades</h2></div><a class="btn alt sm" href="/regalos/">Ver la guía completa</a></div>
+    <div class="chips">${others.map(o => `<a class="chip" href="/regalos/${o.slug}/">${o.em} ${esc(o.short)}</a>`).join("")}</div>
+    <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">${prev ? `<a class="btn alt sm" href="/regalos/${prev.slug}/">← ${esc(prev.short)}</a>` : ""}${next ? `<a class="btn alt sm" href="/regalos/${next.slug}/">${esc(next.short)} →</a>` : ""}</p>
+  </div>
+</section>
+${arts.length ? `<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><div><h2>Para leer</h2><p>Más ideas para elegir mejor.</p></div></div>
+    <div class="grid fit">${arts.map(artCard).join("")}</div>
+  </div>
+</section>` : ""}`
+    });
   });
 
   /* Opiniones de clientes */
