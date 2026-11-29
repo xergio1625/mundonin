@@ -183,6 +183,27 @@ if($("#utilesForm")){
   });
 }
 
+/* ----- Opiniones: el mensaje queda listo en WhatsApp para que Mundonin lo revise ----- */
+if($("#opinionForm")){
+  $("#opinionForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const rel = $("#oRel").value==="cliente" ? "Compré en Mundonin" : "Conozco a la familia o la página";
+    const red = $("#oRed").value, perfil = $("#oPerfil").value.trim();
+    const msg = [
+      "Hola Mundonin, quiero dejar una opinión para publicar en la página.",
+      `• Nombre: ${$("#oName").value.trim()}`,
+      `• Relación: ${rel}`,
+      `• Puntuación: ${$("#oStars").value} de 5`,
+      `• Opinión: ${$("#oText").value.trim()}`,
+      red || perfil ? `• Perfil: ${[red, perfil].filter(Boolean).join(" ")}` : "",
+      "• Autorizo que publiquen mi nombre y mi opinión."
+    ].filter(Boolean).join("\n");
+    track("whatsapp_formulario", {pagina: location.pathname, formulario: "opinion"});
+    window.open(waLink(msg),"_blank","noopener");
+    toast("Gracias, la revisamos y la publicamos ⭐"); e.target.reset();
+  });
+}
+
 /* ----- Club ----- */
 if($("#clubForm")){
   $("#clubForm").addEventListener("submit", e=>{

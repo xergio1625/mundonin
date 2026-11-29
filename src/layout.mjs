@@ -41,6 +41,7 @@ const NAV = [
   { label: "Nosotros", children: [
     { label: "🧡 Nuestra historia", href: "/nosotros/" },
     { label: "❓ Preguntas frecuentes", href: "/preguntas-frecuentes/" },
+    { label: "💬 Opiniones", href: "/opiniones/" },
     { label: "📍 Cómo llegar", href: "/como-llegar/" } ] }
 ];
 const isCur = (path, href) => href === "/" ? path === "/" : path.startsWith(href);

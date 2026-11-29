@@ -260,3 +260,11 @@ a.chip:hover{border-color:var(--brand)}
 .artbody.legal{margin-left:0}
 .legal ul.agelist{padding-left:0}
 .legal .agelist li{font-size:1rem;margin:0}
+/* opiniones */
+.opiniones{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.opinion{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:6px}
+.opinion p{margin:0}
+.op-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.stars{color:#b87a00;letter-spacing:2px;font-size:1.15rem}
+.opinion blockquote{margin:2px 0;font-size:1.02rem}
+@media (prefers-color-scheme: dark){.stars{color:#ffb84d}}

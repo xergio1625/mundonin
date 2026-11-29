@@ -4,6 +4,7 @@ import { ARTICLES } from "./data/articles.mjs";
 import { TIPS } from "./data/tips.mjs";
 import { CLUB_FAQS } from "./data/club-faqs.mjs";
 import { CATEGORIES } from "./data/categories.mjs";
+import { OPINIONES } from "./data/opiniones.mjs";
 import { esc, waHref, TINTS, READY, clp, fechaLarga, page, viewhead, toyStoreLd } from "./layout.mjs";
 
 const frag = name => fs.readFileSync(new URL(`./imprimibles/${name}.html`, import.meta.url), "utf8");
@@ -11,6 +12,39 @@ const details = items => items.map(([q, a]) => `<details><summary>${esc(q.replac
 const catalogBtn = (label, cls = "") => `<a class="btn${cls ? " " + cls : ""}" href="${esc(SITE.catalogUrl)}" target="_blank" rel="noopener">${label}</a>`;
 const waBtn = (label, text, cls = "") => `<a class="btn wa${cls ? " " + cls : ""}" href="${waHref(text)}" target="_blank" rel="noopener">${label}</a>`;
 const ART_TAGS = ["Opinión", "Guía", "Reseña", "Consejo"];
+
+/* ---------- opiniones ---------- */
+const REDES = { instagram: ["Instagram", ["instagram.com"]], facebook: ["Facebook", ["facebook.com", "fb.com"]], tiktok: ["TikTok", ["tiktok.com"]] };
+/* Solo se enlaza un perfil si es https y de Instagram, Facebook o TikTok */
+function perfilSeguro(o) {
+  if (!o.perfil || !REDES[o.red]) return "";
+  try {
+    const u = new URL(o.perfil);
+    const ok = u.protocol === "https:" && REDES[o.red][1].some(h => u.hostname === h || u.hostname.endsWith("." + h));
+    if (!ok) console.warn(`Opinión de ${o.nombre}: el perfil no es un enlace https de ${REDES[o.red][0]}; no se muestra.`);
+    return ok ? u.href : "";
+  } catch { console.warn(`Opinión de ${o.nombre}: enlace de perfil no válido.`); return ""; }
+}
+const stars = n => { const k = Math.max(1, Math.min(5, Math.round(n))); return `<span class="stars" role="img" aria-label="${k} de 5">${"★".repeat(k)}${"☆".repeat(5 - k)}</span>`; };
+const opinionCard = o => {
+  const perfil = perfilSeguro(o);
+  return `<article class="opinion reveal">
+  <div class="op-head"><b>${esc(o.nombre)}</b><span class="arttag">${o.tipo === "cliente" ? "Compró en Mundonin" : "Conoce Mundonin"}</span></div>
+  ${stars(o.estrellas)}
+  <blockquote>“${esc(o.texto)}”</blockquote>
+  <p class="note">${fechaLarga(o.fecha)}${perfil ? ` · <a href="${esc(perfil)}" target="_blank" rel="nofollow ugc noopener">${REDES[o.red][0]}</a>` : ""}</p>
+</article>`;
+};
+/* Módulo de la portada: muestra las últimas opiniones; si aún no hay, solo una invitación discreta */
+const opinionesHome = () => OPINIONES.length
+  ? `<section id="opinionesHome"><div class="wrap">
+    <div class="sec-head reveal"><div><h2>💬 Lo que dicen de Mundonin</h2><p>Opiniones reales, publicadas con permiso.</p></div><a class="btn alt sm" href="/opiniones/">Ver todas</a></div>
+    <div class="opiniones">${[...OPINIONES].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 3).map(opinionCard).join("")}</div>
+  </div></section>`
+  : `<section id="opinionesHome"><div class="wrap"><div class="panel catstate reveal">
+    <div><h2>💬 ¿Ya nos conoces?</h2><p class="sub">Cuéntanos tu experiencia: tu opinión ayuda a otras familias.</p></div>
+    <a class="btn alt" href="/opiniones/#opinar">Dejar mi opinión</a>
+  </div></div></section>`;
 
 /* Invitación a suscribirse por correo: solo aparece cuando hay un formulario de Brevo (brevoFormUrl en site.mjs) */
 const emailCta = () => SITE.brevoFormUrl ? `<section><div class="wrap"><div class="panel catstate reveal">
@@ -149,6 +183,8 @@ export function buildPages() {
     </div>
   </div>
 </section>
+
+${opinionesHome()}
 
 <section id="suscribete">
   <div class="wrap">
@@ -346,7 +382,7 @@ ${frag(m.slug)}
     <div class="panel reveal" style="margin-top:18px">
       <h2 style="font-size:1.3rem">✍️ ¿Compraste algo en Mundonin?</h2>
       <p class="sub">Cuéntanos tu opinión sobre el juguete. Si nos das permiso, la publicamos aquí para ayudar a otras familias.</p>
-      ${waBtn("Enviar mi opinión por WhatsApp", "Hola Mundonin, quiero dejar mi opinión sobre un juguete que compré:\n• Producto: \n• Mi opinión: ")}
+      <a class="btn" href="/opiniones/#opinar">Dejar mi opinión</a>
     </div>
   </div>
 </section>`
@@ -662,6 +698,52 @@ ${emailCta()}
 </section>`
   });
 
+  /* Opiniones de clientes */
+  add({
+    path: "/opiniones/", crumbs: [{ name: "Opiniones" }],
+    title: "Opiniones de clientes | Mundonin",
+    desc: "Lo que dicen quienes conocen Mundonin. Cada opinión es real y se publica con permiso de quien la escribe. También puedes dejar la tuya.",
+    body: `${viewhead("💬 Opiniones", "Lo que dicen quienes nos conocen. Cada opinión es real y se publica con permiso de quien la escribe.", [{ name: "Opiniones" }])}
+<section id="lista-opiniones">
+  <div class="wrap">
+    ${OPINIONES.length
+      ? `<div class="opiniones">${OPINIONES.map(opinionCard).join("")}</div>`
+      : `<div class="panel reveal"><h2 style="font-size:1.3rem">Estamos comenzando</h2><p class="sub">Mundonin tiene años en la Feria Modelo, pero esta página es nueva. Si nos conoces, cuéntanos tu experiencia: tu opinión va a ayudar a otras familias a decidirse.</p><a class="btn" href="#opinar">Dejar mi opinión</a></div>`}
+  </div>
+</section>
+<section id="opinar">
+  <div class="wrap">
+    <div class="famgrid">
+      <div class="panel reveal">
+        <h2 style="font-size:1.3rem">Cuéntanos tu experiencia</h2>
+        <p class="sub">Escribe tu opinión y se abre WhatsApp con tu mensaje listo para enviar. La revisamos antes de publicarla.</p>
+        <form id="opinionForm" class="form-grid" style="grid-template-columns:1fr">
+          <div><label for="oName">Tu nombre, como quieres que aparezca</label><input type="text" id="oName" maxlength="40" required placeholder="Ej: María P."></div>
+          <div><label for="oRel">Tu relación con Mundonin</label><select id="oRel"><option value="cliente">Compré en Mundonin</option><option value="conocido">Conozco a la familia o la página</option></select></div>
+          <div><label for="oStars">Puntuación</label><select id="oStars"><option value="5">5 · Excelente</option><option value="4">4 · Muy buena</option><option value="3">3 · Buena</option><option value="2">2 · Regular</option><option value="1">1 · Mala</option></select></div>
+          <div><label for="oText">Tu opinión</label><textarea id="oText" rows="5" maxlength="500" required placeholder="Cuéntanos qué compraste o qué te pareció, y cómo fue la atención."></textarea></div>
+          <div><label for="oRed">Red social (opcional)</label><select id="oRed"><option value="">Ninguna</option><option>Instagram</option><option>Facebook</option><option>TikTok</option></select></div>
+          <div><label for="oPerfil">Tu usuario o el enlace a tu perfil (opcional)</label><input type="text" id="oPerfil" maxlength="120" placeholder="Ej: @usuario o https://www.instagram.com/usuario"></div>
+          <label class="chk" style="align-items:flex-start;border-radius:14px"><input type="checkbox" id="oOk" required style="margin-top:4px"> <span>Autorizo a Mundonin a publicar mi opinión, mi nombre y, si lo indico, el enlace a mi perfil en mundonin.cl. Puedo pedir que la retiren cuando quiera.</span></label>
+          <div class="row"><button class="btn wa" type="submit">Enviar mi opinión por WhatsApp</button></div>
+        </form>
+        <p class="note" style="margin-top:10px">Usamos tus datos solo para publicar tu opinión. Más en la <a href="/politica-de-privacidad/">política de privacidad</a>.</p>
+      </div>
+      <div class="panel reveal" style="--d:100ms">
+        <h2 style="font-size:1.3rem">Cómo publicamos las opiniones</h2>
+        <ul style="padding-left:20px;margin:8px 0 0">
+          <li>Publicamos solo opiniones reales, con el permiso de quien las escribe.</li>
+          <li>Indicamos si la persona compró en Mundonin o si nos conoce y aún no ha comprado.</li>
+          <li>Revisamos cada una antes de publicarla. No publicamos insultos, datos de contacto ni mensajes de terceros.</li>
+          <li>Publicamos opiniones positivas y también críticas constructivas.</li>
+        </ul>
+        ${SITE.googleReviewUrl ? `<p style="margin-top:14px"><a class="btn alt" href="${esc(SITE.googleReviewUrl)}" target="_blank" rel="noopener">⭐ Dejar una reseña en Google</a></p>` : ""}
+      </div>
+    </div>
+  </div>
+</section>`
+  });
+
   /* Páginas legales */
   const updated = `<p class="note">Última actualización: ${fechaLarga("2026-11-28")}.</p>`;
   const legalWrap = inner => `<section><div class="wrap"><div class="artbody legal">\n${updated}\n${inner}\n</div></div></section>`;
@@ -679,6 +761,7 @@ ${legalWrap(`<h2>1. Quiénes somos</h2>
 <li><b>Mensajes de WhatsApp.</b> Los botones de la página abren WhatsApp con un mensaje ya escrito. Solo recibimos lo que tú decides enviar (por ejemplo tu nombre, tu comuna, la edad aproximada del niño o niña y lo que buscas). Lo usamos para responder tu consulta y coordinar una compra, un envío o un retiro.</li>
 <li><b>“Avísame de novedades”.</b> Las categorías que elijas y lo que busques, para avisarte cuando abra el catálogo o llegue algo nuevo.</li>
 <li><b>Club Mundonin.</b> Tu nombre, tu correo y el tramo de edad, para gestionar tu suscripción y enviarte la información de cada cajita. El cobro se hace en una plataforma de pago externa: Mundonin no guarda los datos de tu tarjeta.</li>
+<li><b>Opiniones.</b> Si nos envías una opinión para publicar, usamos tu nombre, tu opinión y, si lo indicas, el enlace a tu perfil de Instagram, Facebook o TikTok, solo para mostrarlos en mundonin.cl con tu permiso. Puedes pedir que los retiremos en cualquier momento.</li>
 <li><b>Boletín por correo.</b> Cuando activemos el formulario de correo, usaremos tu correo solo para enviarte novedades de Mundonin. Podrás darte de baja en cualquier correo.</li>
 <li><b>Estadísticas de visitas.</b> Usamos Cloudflare Web Analytics para saber cuántas personas visitan cada página. No usa cookies y no te identifica personalmente.${clickTool() ? ` También medimos cuántas veces se toca cada botón de WhatsApp con ${clickTool()}, sin guardar tu nombre ni tu número.` : ""}</li>
 </ul>

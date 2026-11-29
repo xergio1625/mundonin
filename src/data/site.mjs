@@ -30,6 +30,10 @@ export const SITE = {
        ga4Id: "G-XXXXXXXXXX"            (Google Analytics; usa cookies) */
   analytics: { umamiWebsiteId: "", plausibleDomain: "", ga4Id: "" },
 
+  /* Enlace para dejar reseñas en Google (cuando el perfil de negocio esté verificado).
+     En Google Business Profile: "Pedir reseñas" > copia el enlace. Vacío = no se muestra el botón. */
+  googleReviewUrl: "",
+
   /* Suscripciones (opcionales) */
   brevoFormUrl: "",      // enlace del formulario de Brevo
   waChannelUrl: "",      // enlace al canal de WhatsApp
