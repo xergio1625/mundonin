@@ -199,7 +199,7 @@ if($("#opinionForm")){
       "• Autorizo que publiquen mi nombre y mi opinión."
     ].filter(Boolean).join("\n");
     track("whatsapp_formulario", {pagina: location.pathname, formulario: "opinion"});
-    window.open(waLink(msg),"_blank","noopener");
+    window.open(`https://wa.me/${MN.waOpiniones || MN.wa}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
     toast("Gracias, la revisamos y la publicamos ⭐"); e.target.reset();
   });
 }

@@ -134,7 +134,7 @@ export function page({ path, title, desc, body, ld = [], css = [], js = [], noin
     itemListElement: [{ name: "Inicio", path: "/" }, ...crumbs].map((c, i) => ({
       "@type": "ListItem", position: i + 1, name: c.name, item: SITE.url + (c.path || path) }))
   }] : [];
-  const MN = { wa: SITE.waNumber, catalogUrl: SITE.catalogUrl, clubPrice: SITE.clubPrice, clubPayUrl: SITE.clubPayUrl, clubCancelUrl: SITE.clubCancelUrl };
+  const MN = { wa: SITE.waNumber, waOpiniones: SITE.opinionesWaNumber, catalogUrl: SITE.catalogUrl, clubPrice: SITE.clubPrice, clubPayUrl: SITE.clubPayUrl, clubCancelUrl: SITE.clubCancelUrl };
   const v = f => ASSET[f] ? `?v=${ASSET[f]}` : "";
   const html = `<!doctype html>
 <html lang="es-CL">

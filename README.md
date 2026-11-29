@@ -35,7 +35,7 @@ Cuando el catálogo esté listo: pega su enlace en `catalogUrl`, ejecuta `node b
 - Los textos de cada categoría están en `src/data/categories.mjs`. La guía de regreso a clases y la lista de útiles imprimible están en `src/pages.mjs` y `src/imprimibles/`.
 
 ## Opiniones de clientes
-- La gente escribe en `/opiniones/` y el formulario deja el mensaje listo en WhatsApp (nombre, relación, puntuación, opinión, perfil opcional y su permiso).
+- La gente escribe en `/opiniones/` y el formulario deja el mensaje listo en WhatsApp, al número `opinionesWaNumber` de `src/data/site.mjs` (distinto del de atención) (nombre, relación, puntuación, opinión, perfil opcional y su permiso).
 - Para publicar una: revísala, agrégala a `src/data/opiniones.mjs` (ahí hay una plantilla y las reglas), ejecuta `node build.mjs` y sube los cambios. Aparece en `/opiniones/` y las 3 más recientes en la portada.
 - Cada opinión indica si la persona "Compró en Mundonin" o solo "Conoce Mundonin". Usa `cliente` solo si de verdad compró.
 - Solo se enlazan perfiles https de Instagram, Facebook o TikTok. No se agregan estrellas ni datos de reseñas para Google.

@@ -30,6 +30,9 @@ export const SITE = {
        ga4Id: "G-XXXXXXXXXX"            (Google Analytics; usa cookies) */
   analytics: { umamiWebsiteId: "", plausibleDomain: "", ga4Id: "" },
 
+  /* WhatsApp que recibe las opiniones de clientes (distinto del de atención). Formato: 56 + número sin espacios. */
+  opinionesWaNumber: "56982202015",
+
   /* Enlace para dejar reseñas en Google (cuando el perfil de negocio esté verificado).
      En Google Business Profile: "Pedir reseñas" > copia el enlace. Vacío = no se muestra el botón. */
   googleReviewUrl: "",
